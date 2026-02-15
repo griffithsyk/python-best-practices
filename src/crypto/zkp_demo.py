@@ -1,9 +1,10 @@
 import sys
 import os
-
+import anoncreds
 # Add the project root to the python path
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../../")))
 
+from src.crypto.anoncreds_demo import main as run_anoncreds_demo
 from src.schemas.zkp import VerifiableCredential, CredentialSubject
 from src.crypto.bbs_service import BBSService
 
@@ -64,6 +65,22 @@ def main():
         print("✅ Verification SUCCESS: The proof is valid and the disclosed attributes are authentic.")
     else:
         print("❌ Verification FAILED.")
+
+    # 5. CASE 2: REAL ZKP - Prove Age >= 18 without revealing exact age
+    # -----------------------------------------------------------------
+    print("\n" + "="*70)
+    print("CASE 2: REAL CRYPTOGRAPHIC RANGE PROOF (using AnonCreds)")
+    print("Scenario: Holder proves 'age >= 18' without revealing exact age.")
+    print("Requirement: Issuer signs raw age only. Implementation must be REAL.")
+    print("="*70)
+    
+    try:
+        run_anoncreds_demo()
+    except ImportError:
+        print("\n[!] Error: 'anoncreds' library not found.")
+        print("Please install it via: pip install anoncreds")
+    except Exception as e:
+        print(f"\n[!] Error running real range proof demo: {e}")
 
 if __name__ == "__main__":
     try:

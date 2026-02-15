@@ -116,7 +116,8 @@ class BBSService:
                 "type": "BbsBlsSignatureProof2020",
                 "proofValue": proof.hex() if isinstance(proof, bytes) else proof,
                 "nonce": nonce,
-                "revealedIndices": revealed_indices
+                "revealedIndices": revealed_indices,
+                "totalMessages": len(messages)
             },
             verifiableCredential=[disclosed_credential],
             holder=credential.credentialSubject.id
@@ -154,6 +155,7 @@ class BBSService:
         proof_data = presentation.proof
         proof_hex = proof_data.get("proofValue")
         revealed_indices = proof_data.get("revealedIndices")
+        total_messages = proof_data.get("totalMessages")
         
         if not proof_hex or revealed_indices is None:
             return False
@@ -216,9 +218,12 @@ class BBSService:
             
         # Verify proof
         try:
-            is_valid = Bbs.verify_proof(public_key, proof, revealed_messages, revealed_indices, nonce)
+            is_valid = Bbs.verify_proof(public_key, proof, revealed_messages, revealed_indices, nonce, total_messages)
         except TypeError:
-             # Fallback if nonce is not supported
-            is_valid = Bbs.verify_proof(public_key, proof, revealed_messages, revealed_indices)
+            # Fallback if total_messages or nonce is not supported
+            try:
+                is_valid = Bbs.verify_proof(public_key, proof, revealed_messages, revealed_indices, nonce)
+            except TypeError:
+                is_valid = Bbs.verify_proof(public_key, proof, revealed_messages, revealed_indices)
             
         return is_valid
